@@ -94,7 +94,7 @@ jobs:
           '''
               suffix = "" if key == "classic" else "_" + key
               (res / "mipmap-anydpi-v26" / f"ic_launcher{suffix}.xml").write_text(adaptive)
-              (res / "drawable-nodpi" / f"icon_preview_{key}.xml").write_text(xml)
+              (res / "drawable" / f"icon_preview_{key}.xml").write_text(xml)
           # Give the eight existing choices Doma-branded names without changing their keys or aliases.
           p = Path("app/src/main/java/app/tiviate/AppIcons.kt")
           s = p.read_text()
