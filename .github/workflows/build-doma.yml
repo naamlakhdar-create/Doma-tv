@@ -38,6 +38,15 @@ jobs:
           s = s.replace(old1, 'val highestQuality: Boolean = false,', 1)
           s = s.replace(old2, 'highestQuality = p[HIGHEST_QUALITY] ?: false,', 1)
           p.write_text(s)
+          # Replace the product name in user-visible onboarding and Settings/About copy.
+          for name in (
+              "app/src/main/java/app/tiviate/ui/welcome/WelcomeScreen.kt",
+              "app/src/main/java/app/tiviate/ui/settings/SettingsScreen.kt",
+          ):
+              p = Path(name)
+              s = p.read_text()
+              assert "Tiviate" in s, f"Could not find Tiviate branding in {name}"
+              p.write_text(s.replace("Tiviate", "Doma TV"))
           PY
           grep -q '<string name="app_name">Doma TV</string>' app/src/main/res/values/strings.xml
       - name: Build debug APK
