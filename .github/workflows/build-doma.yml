@@ -38,6 +38,15 @@ jobs:
           s = s.replace(old1, 'val highestQuality: Boolean = false,', 1)
           s = s.replace(old2, 'highestQuality = p[HIGHEST_QUALITY] ?: false,', 1)
           p.write_text(s)
+          # Use a larger default buffer to reduce stalls on variable/weak connections.
+          p = Path("app/src/main/java/app/tiviate/data/Settings.kt")
+          s = p.read_text()
+          old1 = 'null -> MEDIUM'
+          old2 = 'val bufferPreset: BufferPreset = BufferPreset.MEDIUM,'
+          assert old1 in s and old2 in s, "Could not find buffer defaults"
+          s = s.replace(old1, 'null -> LARGE', 1)
+          s = s.replace(old2, 'val bufferPreset: BufferPreset = BufferPreset.LARGE,', 1)
+          p.write_text(s)
           # Replace the product name in user-visible onboarding and Settings/About copy.
           for name in (
               "app/src/main/java/app/tiviate/ui/welcome/WelcomeScreen.kt",
