@@ -57,6 +57,61 @@ jobs:
               assert "Tiviate" in s, f"Could not find Tiviate branding in {name}"
               p.write_text(s.replace("Tiviate", "Doma TV"))
           PY
+          # Generate eight distinct Doma TV vector icons and keep the existing icon picker.
+          python3 - <<'PY'
+          from pathlib import Path
+          res = Path("app/src/main/res")
+          designs = {
+              "classic": ("#071B3A", "#18C8E8", "M29,25 L67,25 C81,25 89,34 89,47 L89,61 C89,74 81,83 67,83 L29,83 Z M42,38 L42,70 L65,70 C73,70 78,65 78,54 C78,43 73,38 65,38 Z"),
+              "tv": ("#102A43", "#35D6C5", "M22,32 L86,32 L86,73 L22,73 Z M30,40 L78,40 L78,65 L30,65 Z M39,24 L53,13 L59,13 L69,24"),
+              "retro": ("#402016", "#FFB84D", "M24,29 L84,29 L84,75 L24,75 Z M32,37 L76,37 L76,67 L32,67 Z M39,82 L69,82"),
+              "play": ("#25105B", "#C49BFF", "M25,25 L83,25 L83,83 L25,83 Z M47,38 L47,70 L73,54 Z"),
+              "satellite": ("#052E2B", "#6EE7B7", "M26,26 L48,26 L48,48 L26,48 Z M60,60 L82,60 L82,82 L60,82 Z M48,48 L60,60 M21,50 Q50,8 87,50 M21,58 Q50,20 87,58"),
+              "mono": ("#171717", "#F5F5F5", "M28,24 L68,24 C82,24 90,35 90,54 C90,73 82,84 68,84 L28,84 Z M42,38 L42,70 L65,70 C74,70 78,64 78,54 C78,44 74,38 65,38 Z"),
+              "blue": ("#082F75", "#65B8FF", "M54,17 C74,17 89,32 89,52 C89,72 74,87 54,87 C34,87 19,72 19,52 C19,32 34,17 54,17 Z M42,37 L42,67 L70,52 Z"),
+              "dark": ("#090D18", "#F4C95D", "M54,14 L88,34 L78,76 L54,92 L30,76 L20,34 Z M42,37 L42,68 L70,52 Z"),
+          }
+          labels = ["Classic Doma", "Doma TV", "Doma Retro", "Doma Play", "Doma Satellite", "Doma Mono", "Doma Blue", "Doma Dark"]
+          keys = list(designs)
+          for key, (bg, accent, paths) in designs.items():
+              # Full-bleed background with a distinct Doma mark/symbol.
+              xml = f'''<?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="{bg}" android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="{accent}" android:strokeColor="{accent}" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="{paths}"/>
+              <path android:fillColor="#FFFFFFFF" android:pathData="M48,46 L48,62 L62,54 Z"/>
+          </vector>
+          '''
+              (res / "drawable" / f"doma_icon_{key}.xml").write_text(xml)
+              adaptive = f'''<?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@drawable/doma_icon_{key}"/>
+          </adaptive-icon>
+          '''
+              suffix = "" if key == "classic" else "_" + key
+              (res / "mipmap-anydpi-v26" / f"ic_launcher{suffix}.xml").write_text(adaptive)
+              (res / "drawable-nodpi" / f"icon_preview_{key}.xml").write_text(xml)
+          # Give the eight existing choices Doma-branded names without changing their keys or aliases.
+          p = Path("app/src/main/java/app/tiviate/AppIcons.kt")
+          s = p.read_text()
+          replacements = {
+              '"Classic", R.drawable.icon_preview_classic':'"Doma Classic", R.drawable.icon_preview_classic',
+              '"TV", R.drawable.icon_preview_tv':'"Doma TV", R.drawable.icon_preview_tv',
+              '"Retro TV", R.drawable.icon_preview_retro':'"Doma Retro", R.drawable.icon_preview_retro',
+              '"Play", R.drawable.icon_preview_play':'"Doma Play", R.drawable.icon_preview_play',
+              '"Satellite", R.drawable.icon_preview_satellite':'"Doma Satellite", R.drawable.icon_preview_satellite',
+              '"Mono", R.drawable.icon_preview_mono':'"Doma Mono", R.drawable.icon_preview_mono',
+              '"Blue", R.drawable.icon_preview_blue':'"Doma Blue", R.drawable.icon_preview_blue',
+              '"Dark", R.drawable.icon_preview_dark':'"Doma Dark", R.drawable.icon_preview_dark',
+          }
+          for old, new in replacements.items():
+              assert old in s, f"Missing icon choice label: {old}"
+              s = s.replace(old, new, 1)
+          p.write_text(s)
+          PY
           grep -q '<string name="app_name">Doma TV</string>' app/src/main/res/values/strings.xml
       - name: Build debug APK
         working-directory: tiviate-source
