@@ -42,7 +42,9 @@ jobs:
           grep -q '<string name="app_name">Doma TV</string>' app/src/main/res/values/strings.xml
       - name: Build debug APK
         working-directory: tiviate-source
-        run: ./gradlew --no-daemon assembleDebug
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
