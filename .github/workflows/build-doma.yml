@@ -11,12 +11,8 @@ jobs:
     steps:
       - name: Check out Doma TV
         uses: actions/checkout@v4
-      - name: Check out Tiviate source
-        uses: actions/checkout@v4
         with:
-          repository: Amitk2108/tiviate
-          ref: ed29b8f391cba7a35cc900b90b09bf513e5bd73d
-          path: source
+          submodules: recursive
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -25,7 +21,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Apply Doma TV name and adaptive quality default
-        working-directory: source
+        working-directory: tiviate-source
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -51,5 +47,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Doma-TV-debug
-          path: source/app/build/outputs/apk/debug/*.apk
+          path: tiviate-source/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
