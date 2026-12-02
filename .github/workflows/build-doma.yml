@@ -61,6 +61,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           res = Path("app/src/main/res")
+          (res / "drawable").mkdir(exist_ok=True)
           designs = {
               "classic": ("#071B3A", "#18C8E8", "M29,25 L67,25 C81,25 89,34 89,47 L89,61 C89,74 81,83 67,83 L29,83 Z M42,38 L42,70 L65,70 C73,70 78,65 78,54 C78,43 73,38 65,38 Z"),
               "tv": ("#102A43", "#35D6C5", "M22,32 L86,32 L86,73 L22,73 Z M30,40 L78,40 L78,65 L30,65 Z M39,24 L53,13 L59,13 L69,24"),
