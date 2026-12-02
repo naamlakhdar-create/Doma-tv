@@ -1,0 +1,40 @@
+name: Build Doma TV
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Doma TV
+        uses: actions/checkout@v4
+      - name: Check out Tiviate source
+        uses: actions/checkout@v4
+        with:
+          repository: Amitk2108/tiviate
+          ref: ed29b8f391cba7a35cc900b90b09bf513e5bd73d
+          path: source
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Apply Doma TV app name
+        working-directory: source
+        run: |
+          sed -i 's/<string name="app_name">Tiviate<\\/string>/<string name="app_name">Doma TV<\\/string>/' app/src/main/res/values/strings.xml
+          grep -q '<string name="app_name">Doma TV</string>' app/src/main/res/values/strings.xml
+      - name: Build debug APK
+        working-directory: source
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Publish APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Doma-TV-debug
+          path: source/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
